@@ -4,7 +4,7 @@ class CreateContents < ActiveRecord::Migration[8.1]
       t.string :title, null: false
       t.datetime :date, null: false
       t.string :url
-      t.references :campaigns
+      t.references :campaigns, foreign_key: true
       t.timestamps
     end
   end

@@ -1,0 +1,5 @@
+{
+  "dependencies": {
+    "libyaml": "^0.2.5"
+  }
+}

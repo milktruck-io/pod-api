@@ -1,4 +1,6 @@
 Rails.application.routes.draw do
+  resources :advertisers
+  resources :creators
   resources :contents
   resources :organizations
   resources :campaigns

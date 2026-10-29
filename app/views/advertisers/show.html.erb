@@ -1,0 +1,10 @@
+<p style="color: green"><%= notice %></p>
+
+<%= render @advertiser %>
+
+<div>
+  <%= link_to "Edit this advertiser", edit_advertiser_path(@advertiser) %> |
+  <%= link_to "Back to advertisers", advertisers_path %>
+
+  <%= button_to "Destroy this advertiser", @advertiser, method: :delete %>
+</div>

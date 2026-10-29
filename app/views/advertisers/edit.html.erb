@@ -1,0 +1,12 @@
+<% content_for :title, "Editing advertiser" %>
+
+<h1>Editing advertiser</h1>
+
+<%= render "form", advertiser: @advertiser %>
+
+<br>
+
+<div>
+  <%= link_to "Show this advertiser", @advertiser %> |
+  <%= link_to "Back to advertisers", advertisers_path %>
+</div>
