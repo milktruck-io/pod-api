@@ -17,7 +17,7 @@ class CreatorsControllerTest < ActionDispatch::IntegrationTest
 
   test "should create creator" do
     assert_difference("Creator.count") do
-      post creators_url, params: { creator: {} }
+      post creators_url, params: { creator: { name: "New Creator", email: "new@longwayround.fm", password: "podcollective", password_confirmation: "podcollective" } }
     end
 
     assert_redirected_to creator_url(Creator.last)
@@ -34,7 +34,7 @@ class CreatorsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "should update creator" do
-    patch creator_url(@creator), params: { creator: {} }
+    patch creator_url(@creator), params: { creator: { name: "Renamed Creator" } }
     assert_redirected_to creator_url(@creator)
   end
 

@@ -65,6 +65,7 @@ class CampaignsController < ApplicationController
 
     # Only allow a list of trusted parameters through.
     def campaign_params
-      params.fetch(:campaign, {})
+      params.require(:campaign).permit(:name, :description, :value, :status, :audience_size, :organizations_id,
+                                       genres: [], mediums: [], platforms: [], requirements: [], asset_urls: [])
     end
 end

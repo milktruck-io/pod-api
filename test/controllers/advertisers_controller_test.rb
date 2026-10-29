@@ -17,7 +17,7 @@ class AdvertisersControllerTest < ActionDispatch::IntegrationTest
 
   test "should create advertiser" do
     assert_difference("Advertiser.count") do
-      post advertisers_url, params: { advertiser: {} }
+      post advertisers_url, params: { advertiser: { name: "New Advertiser", email: "new@meridian.coffee", password: "podcollective", password_confirmation: "podcollective", organization_id: 1 } }
     end
 
     assert_redirected_to advertiser_url(Advertiser.last)
@@ -34,7 +34,7 @@ class AdvertisersControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "should update advertiser" do
-    patch advertiser_url(@advertiser), params: { advertiser: {} }
+    patch advertiser_url(@advertiser), params: { advertiser: { name: "Renamed Advertiser" } }
     assert_redirected_to advertiser_url(@advertiser)
   end
 

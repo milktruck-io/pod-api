@@ -1,11 +1,30 @@
-# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+# `organizations_id` is the real column name — the table was scaffolded with
+# `t.references :organizations`.
+one:
+  id: 1
+  name: Northbound Field Recorder launch
+  description: Honest, unscripted reads from hosts who record every week.
+  value: 4800.0
+  status: active
+  published_at: <%= 9.days.ago.to_fs(:db) %>
+  genres: ["Technology", "Music"]
+  mediums: ["Podcast"]
+  platforms: ["Spotify", "YouTube"]
+  audience_size: 10k–50k
+  requirements: ["Mention the 60-day return window"]
+  asset_urls: []
+  organizations_id: 1
 
-# This model initially had no columns defined. If you add columns to the
-# model remove the "{}" from the fixture names and add the columns immediately
-# below each fixture, per the syntax in the comments below
-#
-one: {}
-# column: value
-#
-two: {}
-# column: value
+two:
+  id: 2
+  name: Northbound Interface — spring
+  description: Early draft, still deciding on budget and reads.
+  value: 1500.0
+  status: draft
+  genres: ["Technology"]
+  mediums: ["Podcast"]
+  platforms: ["Spotify"]
+  audience_size: Under 1k
+  requirements: []
+  asset_urls: []
+  organizations_id: 1

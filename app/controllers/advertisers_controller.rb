@@ -65,6 +65,6 @@ class AdvertisersController < ApplicationController
 
     # Only allow a list of trusted parameters through.
     def advertiser_params
-      params.fetch(:advertiser, {})
+      params.require(:advertiser).permit(:name, :email, :password, :password_confirmation, :organization_id)
     end
 end

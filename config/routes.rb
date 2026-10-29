@@ -1,4 +1,16 @@
 Rails.application.routes.draw do
+  # JSON API consumed by the pod-advertiser and pod-creator React frontends.
+  namespace :api do
+    namespace :v1 do
+      resources :campaigns, only: %i[index show create update destroy]
+      # Multipart image upload for the campaign wizard's Assets step.
+      resources :uploads, only: %i[create]
+      resources :organizations, only: %i[index]
+      resource :metadata, only: %i[show]
+    end
+  end
+
+  # Scaffolded HTML resources. Kept for local inspection; the frontends use /api/v1.
   resources :advertisers
   resources :creators
   resources :contents

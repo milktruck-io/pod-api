@@ -17,7 +17,7 @@ class ContentsControllerTest < ActionDispatch::IntegrationTest
 
   test "should create content" do
     assert_difference("Content.count") do
-      post contents_url, params: { content: {} }
+      post contents_url, params: { content: { title: "Episode 144 — host read", date: Time.current, url: "https://example.com/144", campaigns_id: 1 } }
     end
 
     assert_redirected_to content_url(Content.last)
@@ -34,7 +34,7 @@ class ContentsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "should update content" do
-    patch content_url(@content), params: { content: {} }
+    patch content_url(@content), params: { content: { title: "Episode 144 — revised read" } }
     assert_redirected_to content_url(@content)
   end
 

@@ -65,6 +65,6 @@ class CreatorsController < ApplicationController
 
     # Only allow a list of trusted parameters through.
     def creator_params
-      params.fetch(:creator, {})
+      params.require(:creator).permit(:name, :email, :password, :password_confirmation)
     end
 end

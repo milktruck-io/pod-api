@@ -17,7 +17,7 @@ class CampaignsControllerTest < ActionDispatch::IntegrationTest
 
   test "should create campaign" do
     assert_difference("Campaign.count") do
-      post campaigns_url, params: { campaign: {} }
+      post campaigns_url, params: { campaign: { name: "Meridian single-origin", description: "A rotating subscription from one farm at a time.", value: 1900.0, status: "active", organizations_id: 1 } }
     end
 
     assert_redirected_to campaign_url(Campaign.last)
@@ -34,7 +34,7 @@ class CampaignsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "should update campaign" do
-    patch campaign_url(@campaign), params: { campaign: {} }
+    patch campaign_url(@campaign), params: { campaign: { name: "Meridian single-origin, revised" } }
     assert_redirected_to campaign_url(@campaign)
   end
 
