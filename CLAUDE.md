@@ -47,6 +47,182 @@ are built on the same shell. New guided flows go on it too.
 - Voice: quiet confidence, short declarative sentences, sentence case, plain status
   words. No emoji, no exclamation marks.
 
+## Row lists and overflow
+
+The campaign row lists (Manage campaigns, and the marketplace's list view) use
+`.pod-rows` in `app.css`. It is deliberately **not** `overflow: hidden`.
+
+`overflow: hidden` is the obvious way to make rows respect a rounded container,
+but it also clips each row's action tooltips, which the design system positions
+absolutely inside the row. Instead, the first and last rows carry their own
+corner radii, so the corners still clip while overflowing children escape.
+
+Two consequences to keep in mind when touching this:
+
+- **The row separator and the row's padding/gap live in CSS, not inline.** An
+  inline style would outrank the media query and `:last-child`, so moving them
+  back inline would resurrect both the doubled bottom border and the narrow-width
+  overflow.
+- **The design system's `Tooltip` stays mounted at `opacity: 0`** rather than
+  unmounting. Absolutely-positioned elements still count toward the scroll area,
+  so near the right edge they widen the page even while invisible. That is why
+  `.pod-row-actions [role="tooltip"]` is `display: none` below 700px, and why the
+  status chip hides below 760px — together they keep the page from ever scrolling
+  sideways, which was verified from 320px to 1600px.
+
+`Tooltip` also sets `pointer-events: none`, so `elementFromPoint` never returns it
+— don't try to assert it is "on top" that way. A hover/no-hover screenshot diff
+over the strip above the list is the reliable check (98.8% of those pixels repaint
+with the fix, 0% with `overflow: hidden`).
+
+### Styled tooltip, not two tooltips
+
+`IconButton` sets `title={label}`, which is right for an icon-only button standing
+on its own but means a **wrapped** one shows the browser's native tooltip next to
+the styled one. Use **`shared/RowAction`** wherever an icon button needs a styled
+tooltip: it pairs `Tooltip` + `IconButton` and suppresses the native title.
+
+It works without editing `app/ds/` because `IconButton` spreads `{...rest}` last,
+so a later `title` wins, and in React `title: undefined` means "do not render the
+attribute". A cast is needed only because `title` is not one of `IconButton`'s
+declared props. If this pattern spreads, the better fix is to give the design
+system's `IconButton` a `title` passthrough upstream and re-sync.
+
+`RowAction` takes both `label` (row-specific, for screen readers — "Delete Studio
+Sessions winter tour") and `tip` (short, for the visible tooltip — "Delete
+campaign"). Icon buttons with **no** styled tooltip should keep their native title:
+the theme toggle, marketplace refresh, filter toggle and the wizard's asset
+controls all rely on it as their only hint.
+
+## Budget dial
+
+`BudgetDial` draws its arc in a fixed viewBox, and **SVG clips anything outside
+it** — there is no overflow to spill into. The min/max labels sit at
+`LABEL_BASELINE` (`CY + 26`), so `VB_H` has to leave room below that; at 200 the
+bottom of those labels was cut off. Pointer maths derives the centre from
+`CY / VB_H`, so changing `VB_H` is safe — nothing else needs touching.
+
+The axis labels are **derived from `MIN`/`MAX`** via `axisLabel()`, not written
+out. Raising the ceiling to `100_000` previously left the right-hand label still
+reading `$25k`, claiming a range the dial no longer had. Keep them derived.
+
+## Marketplace filters: column or drawer
+
+At 901px and up the filter panel is a sticky column beside the results. At 900px
+and below it becomes a left drawer opened by a floating button at the bottom left,
+because a 300px column leaves room for only one card per row at that width.
+
+The breakpoint is **CSS, not a JS media query** (`.pod-market*` in `app.css`), and
+the panel is rendered unconditionally in one place — only its box changes. Two
+reasons that matters:
+
+- Server-rendered markup is already correct, so a phone never flashes a sidebar it
+  is about to collapse.
+- There is exactly one instance of the filter state. Rendering the panel twice
+  (once inline, once in a drawer) would be the obvious approach and would split it.
+
+Because the breakpoint is CSS, a drawer left open while resizing to desktop can't
+leak: the scrim and the floating button are `display: none` above the breakpoint,
+so no resize listener is needed to reconcile them.
+
+Three gotchas baked into that CSS:
+
+- The closed drawer uses `visibility: hidden`, not just `transform`, so it is out
+  of the tab order and the accessibility tree.
+- `align-self: start` — needed for the sticky desktop column — **also applies to
+  an absolutely-positioned box**, where it makes the drawer shrink to its content
+  height instead of stretching between `top: 0` and `bottom: 0`. It overflowed a
+  short viewport until the drawer rule set `align-self: stretch`.
+- Inline styles would outrank these media queries, which is why the panel's box
+  styling lives in `app.css` rather than on the `<aside>`.
+
+Escape and a scrim click both close it, and the page behind gets `.pod-no-scroll`
+while it is open. The floating button carries a count of active filters.
+
+## Icon-only controls
+
+`shared/IconSegmentedControl` is the icon counterpart to the design system's
+`SegmentedControl`, which types its option `label` as a string and renders it as
+text. Same reason as `WizardSteps`: the behaviour we need isn't in the vendored
+component's declared props, so the variant lives in `shared/` and mirrors the
+original's chrome token for token (pill track on `--surface-sunken`, 4px inset,
+36px buttons, `--ink-900` fill on the selected one).
+
+The marketplace view toggle uses it with the conventional pair — `layout-grid`
+(four blocks) and `list` (dots with lines). Keep `SegmentedControl` where the
+options genuinely read as words, like the wizard's Publish / Keep as draft.
+
+Icon-only buttons need an `aria-label`, and here a native `title` is the *wanted*
+hint rather than a duplicate, because there is no styled `Tooltip` in play — the
+opposite of `RowAction`. See the tooltip rules under "Row lists and overflow".
+
+A silent failure mode worth knowing: `Icon` renders through a CSS `mask` pointing
+at `unpkg.com/lucide-static@0.460.0/icons/<name>.svg`. A wrong or missing name
+does not error — the element just paints nothing. Check the name resolves before
+relying on it.
+
+## Campaign visibility
+
+A campaign's `status` *is* its marketplace visibility, since `Campaign.marketplace`
+is `status: active`:
+
+| status | meaning |
+| --- | --- |
+| `active` | listed on the creator marketplace |
+| `paused` | published once, since withdrawn |
+| `draft` | never published |
+
+`isListed()` and `nextVisibility()` in `app/shared/format.ts` own that mapping —
+use them instead of scattering `=== "active"` checks. Toggling flips
+`active ↔ paused`; a draft publishes to `active`.
+
+**`published_at` is never cleared**, so pausing and republishing keeps the original
+listing date and a returning campaign doesn't resurface as new. The API only
+stamps it when it is still null.
+
+Pausing removes a campaign from the marketplace but **not** from the advertiser's
+manage list — that view is scoped by organization, not status, and there is a test
+pinning that.
+
+### Confirmation is required
+
+Every consequential row action goes through `shared/ConfirmDialog`, never a single
+click and never a browser `confirm()` (a native dialog blocks the page and breaks
+automation). The copy spells out the *consequence*, not just "are you sure":
+pulling a campaign down says creators mid-application lose access and that nothing
+is deleted; publishing says any creator in the network can then apply.
+
+If you add another destructive or outward-facing row action, put it on
+`ConfirmDialog` too rather than writing a fresh dialog.
+
+## Wizard steps are clickable
+
+`shared/WizardSteps.tsx` is the interactive stepper both wizards use. It is a
+**separate component from the design system's `ProgressSteps`**, which is purely
+presentational (declared props: `steps`, `current`, `style`) and lives in the
+vendored `app/ds/` we don't hand-edit. `WizardSteps` mirrors its visual language
+token for token and adds buttons, disabled states and `aria-current`. If this
+ever belongs in the design system, add it upstream in Claude Design and re-sync —
+don't edit `app/ds/ProgressSteps.tsx` in place.
+
+How far a user may jump is derived, not tracked:
+
+- Each wizard defines `stepIncomplete(index)` as a **pure function of its draft**.
+  That one function answers both "can Continue?" and "how far may the stepper
+  jump?", so the two can never disagree.
+- `maxReachable` is the first incomplete step, folded with `current`
+  (`Math.max(firstIncomplete, step)`) so that clearing an earlier field while
+  standing further along re-locks the steps ahead without trapping you on a step
+  the stepper considers unreachable.
+- Steps past `maxReachable` are `disabled` with a title saying which step to
+  finish first. Editing an existing campaign unlocks everything immediately,
+  since a saved campaign is complete by definition — that is the main win.
+- Only steps with required input gate. Budget, Requirements and Assets all have
+  workable defaults, so they never block.
+
+Wizard state lives entirely in one `draft` object and the steps are pure views of
+it, which is what makes jumping safe. Keep it that way.
+
 ## Campaign artwork and the marketplace cover
 
 `campaign.asset_urls` is ordered, and **the first entry is the marketplace cover** —
