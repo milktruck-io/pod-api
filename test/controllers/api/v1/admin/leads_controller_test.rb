@@ -53,11 +53,11 @@ module Api
         test "create adds a lead in outreach" do
           assert_difference("Lead.count", 1) do
             post api_v1_admin_leads_url, headers: @headers, as: :json,
-                 params: { lead: { name: " Garage Theory ", lead_type: "creator", contact: "Will", notes: "" } }
+                 params: { lead: { name: " Garage Theory ", lead_type: "creator", niche: "Cars", contact: "Will", notes: "" } }
           end
 
           assert_response :created
-          assert_equal [ "Garage Theory", "outreach", "Will", nil ], json.values_at("name", "stage", "contact", "notes")
+          assert_equal [ "Garage Theory", "Cars", "outreach", "Will", nil ], json.values_at("name", "niche", "stage", "contact", "notes")
         end
 
         test "create reports validation errors as messages" do
@@ -131,6 +131,16 @@ module Api
           end
 
           assert_equal before.map { |l| l.except("updated_at") }, json.map { |l| l.except("updated_at") }
+        end
+
+        test "niche can be edited and reverted" do
+          patch api_v1_admin_lead_url(@lead), headers: @headers, as: :json, params: { lead: { niche: "True crime" } }
+          assert_response :success
+          assert_equal "True crime", json["niche"]
+
+          post revert_api_v1_admin_lead_url(@lead), headers: @headers, as: :json, params: { lead: { niche: "History" } }
+          assert_response :success
+          assert_equal "History", @lead.reload.niche
         end
 
         test "revert still validates" do

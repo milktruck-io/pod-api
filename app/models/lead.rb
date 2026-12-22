@@ -7,7 +7,7 @@ class Lead < ApplicationRecord
   LEAD_TYPES = %w[creator advertiser].freeze
 
   normalizes :name, with: ->(value) { value.strip }
-  normalizes :contact, :email, :next_step, :notes, :owner_name, with: ->(value) { value.strip.presence }
+  normalizes :niche, :contact, :email, :next_step, :notes, :owner_name, with: ->(value) { value.strip.presence }
 
   validates :name, presence: true
   validates :lead_type, inclusion: { in: LEAD_TYPES }

@@ -3,7 +3,7 @@ module Api
     module Admin
       # The lead tracker board. Moving a card is an update to `stage`.
       class LeadsController < BaseController
-        EDITABLE = %i[name lead_type stage contact email next_step notes owner_name].freeze
+        EDITABLE = %i[name lead_type niche stage contact email next_step notes owner_name].freeze
         STAGE_DATES = %i[signed_up_at closed_at stage_changed_at].freeze
 
         before_action :set_lead, only: %i[show update destroy revert]
@@ -60,6 +60,7 @@ module Api
             id: lead.id,
             name: lead.name,
             lead_type: lead.lead_type,
+            niche: lead.niche,
             stage: lead.stage,
             contact: lead.contact,
             email: lead.email,
