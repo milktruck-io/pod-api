@@ -70,13 +70,18 @@ module Api
         end
 
         test "too many attempts are turned away, even with the right password" do
-          # The test cache stores nothing, so stand in for a full counter.
+          # The test cache stores nothing, so count here instead.
+          counts = Hash.new(0)
           store = SessionsController.cache_store
-          store.define_singleton_method(:increment) { |*, **| 11 }
+          store.define_singleton_method(:increment) { |key, *, **| counts[key] += 1 }
 
-          sign_in
+          10.times { sign_in password: "wrong password here" }
+          sign_in email: "DANA@example.com "
           assert_response :too_many_requests
           assert_equal "rate_limited", json["error"]
+
+          sign_in email: "marcus@example.com"
+          assert_response :created, "one account's attempts shouldn't lock out another"
         ensure
           store.singleton_class.remove_method(:increment)
         end

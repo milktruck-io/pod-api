@@ -25,7 +25,8 @@ module Api
                 [ :post, api_v1_admin_leads_url ],
                 [ :patch, api_v1_admin_lead_url(@lead) ],
                 [ :delete, api_v1_admin_lead_url(@lead) ],
-                [ :post, restore_api_v1_admin_lead_url(@lead) ]
+                [ :post, restore_api_v1_admin_lead_url(@lead) ],
+                [ :post, revert_api_v1_admin_lead_url(@lead) ]
               ].each do |verb, url|
                 # dup: a JSON GET adds a method override to the hash it is given.
                 public_send(verb, url, headers: headers.dup, params: { lead: { name: "Nope", lead_type: "creator" } }, as: :json)
@@ -111,6 +112,34 @@ module Api
           get api_v1_admin_lead_url(@lead), headers: @headers
           assert_response :success
           assert_equal @lead.stage, json["stage"]
+        end
+
+        test "reverting a move puts back the old stage, dates and place on the board" do
+          lead = leads(:closed)
+          get api_v1_admin_leads_url, headers: @headers
+          before = json
+          old = before.find { |l| l["id"] == lead.id }
+
+          travel 1.hour do
+            patch api_v1_admin_lead_url(lead), headers: @headers, as: :json, params: { lead: { stage: "outreach" } }
+            assert_nil json["closed_at"]
+
+            post revert_api_v1_admin_lead_url(lead), headers: @headers, as: :json,
+                 params: { lead: old.slice("stage", "signed_up_at", "closed_at", "stage_changed_at") }
+            assert_response :success
+            get api_v1_admin_leads_url, headers: @headers
+          end
+
+          assert_equal before.map { |l| l.except("updated_at") }, json.map { |l| l.except("updated_at") }
+        end
+
+        test "revert still validates" do
+          post revert_api_v1_admin_lead_url(@lead), headers: @headers, as: :json,
+               params: { lead: { name: "", stage_changed_at: nil } }
+
+          assert_response :unprocessable_content
+          assert_includes json["messages"], "Name can't be blank"
+          assert_includes json["messages"], "Stage changed at can't be blank"
         end
 
         test "a request without lead fields is a 400" do

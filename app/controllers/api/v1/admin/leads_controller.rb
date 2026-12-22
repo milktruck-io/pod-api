@@ -3,7 +3,10 @@ module Api
     module Admin
       # The lead tracker board. Moving a card is an update to `stage`.
       class LeadsController < BaseController
-        before_action :set_lead, only: %i[show update destroy]
+        EDITABLE = %i[name lead_type stage contact email next_step notes owner_name].freeze
+        STAGE_DATES = %i[signed_up_at closed_at stage_changed_at].freeze
+
+        before_action :set_lead, only: %i[show update destroy revert]
 
         def index
           render json: Lead.board.map { |lead| lead_json(lead) }
@@ -35,6 +38,13 @@ module Api
           render json: lead_json(lead)
         end
 
+        # Undoes an edit or a move: send back the old values of what changed.
+        # The one place a client may set the stage dates.
+        def revert
+          @lead.revert!(params.expect(lead: EDITABLE + STAGE_DATES))
+          render json: lead_json(@lead)
+        end
+
         private
 
         def set_lead
@@ -42,7 +52,7 @@ module Api
         end
 
         def lead_params
-          params.expect(lead: %i[name lead_type stage contact email next_step notes owner_name])
+          params.expect(lead: EDITABLE)
         end
 
         def lead_json(lead)

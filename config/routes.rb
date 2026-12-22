@@ -11,7 +11,10 @@ Rails.application.routes.draw do
       namespace :admin do
         resource :session, only: %i[show create destroy]
         resources :leads, only: %i[index show create update destroy] do
-          post :restore, on: :member
+          member do
+            post :restore
+            post :revert
+          end
         end
       end
     end
