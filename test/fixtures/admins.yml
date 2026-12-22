@@ -1,0 +1,11 @@
+<% digest = BCrypt::Password.create("correct horse battery", cost: BCrypt::Engine::MIN_COST) %>
+
+dana:
+  name: Dana
+  email: dana@example.com
+  password_digest: <%= digest %>
+
+marcus:
+  name: Marcus
+  email: marcus@example.com
+  password_digest: <%= digest %>
