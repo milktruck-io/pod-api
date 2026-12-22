@@ -1,0 +1,44 @@
+# Leads MCP server
+
+Lets admins manage the lead board from the Claude web, desktop and mobile apps. It runs inside `pod-api` at `/mcp`
+and uses the same leads as the admin site.
+
+| Tool | What it does |
+| --- | --- |
+| `find_leads` | Searches or lists leads |
+| `add_leads` | Previews a list of leads, such as rows from a spreadsheet, then adds them. Skips duplicates |
+| `move_leads` | Moves leads between Outreach, Signed up and Closed |
+| `edit_leads` | Changes name, type, niche, contact, email, owner, next step or notes |
+
+Leads can't be removed through Claude. The board doesn't refresh by itself, so reload it to see changes.
+
+## Before pod-api goes online
+
+`/creators`, `/advertisers`, `/contents`, `/organizations` and `/campaigns`, and `/api/v1/campaigns` and
+`/api/v1/uploads`, have no login. Anyone who can reach `pod-api` can use them to read and change data. Remove or protect
+them before giving `pod-api` a public address.
+
+## Turn it on
+
+1. Host `pod-api` at a public `https` address and run `bin/rails db:migrate`.
+2. Set `POD_API_PUBLIC_URL` to that address, such as `https://api.example.com`, and restart.
+   Until it is set, production has no `/mcp` and no sign-in pages.
+
+## Connect Claude
+
+1. In Claude, add a custom connector with the address `https://api.example.com/mcp`. On a Team or Enterprise plan, an
+   owner adds it once and each admin then connects.
+2. Sign in with your POD admin login and choose Connect.
+3. Attach a spreadsheet and ask, for example, "Add these leads", "Move Garage Theory to signed up" or
+   "Change the email for Garage Theory".
+
+Claude Code can't connect: only the Claude apps' return address is allowed.
+
+## Cut off someone's access
+
+Reset their password with `bin/rails admins:save EMAIL=...`. That signs them out of the admin site and Claude at once.
+
+## How sign-in works
+
+Doorkeeper issues the tokens (`config/initializers/doorkeeper.rb`). They work only on `/mcp`, last an hour, renew
+themselves and are stored hashed. The pages are in `app/controllers/connect`.

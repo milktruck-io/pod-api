@@ -20,6 +20,20 @@ Rails.application.routes.draw do
     end
   end
 
+  # The leads MCP server and the sign-in that protects it. See docs/leads-mcp.md.
+  if LeadsMcp.enabled?
+    mount ->(env) { LeadsMcp.call(env) } => "/mcp", as: :leads_mcp
+
+    use_doorkeeper { skip_controllers :applications, :authorized_applications, :token_info }
+    post "oauth/register", to: "connect/clients#create"
+    get ".well-known/oauth-protected-resource(/mcp)", to: "connect/clients#resource", format: false
+    get ".well-known/oauth-authorization-server", to: "connect/clients#server", format: false
+
+    namespace :connect do
+      resource :sign_in, only: %i[show create destroy]
+    end
+  end
+
   # Scaffolded HTML resources. Kept for local inspection; the frontends use /api/v1.
   resources :advertisers
   resources :creators
