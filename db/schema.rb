@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_18_204428) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_22_160000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -89,6 +89,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_204428) do
     t.datetime "updated_at", null: false
     t.string "genre"
     t.string "audience_size"
+  end
+
+  create_table "leads", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "lead_type", null: false
+    t.string "stage", default: "outreach", null: false
+    t.string "contact"
+    t.string "email"
+    t.string "next_step"
+    t.text "notes"
+    t.string "owner_name"
+    t.datetime "signed_up_at"
+    t.datetime "closed_at"
+    t.datetime "stage_changed_at", null: false
+    t.datetime "removed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["stage", "stage_changed_at"], name: "index_leads_on_stage_and_stage_changed_at"
   end
 
   create_table "organizations", force: :cascade do |t|
