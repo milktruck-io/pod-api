@@ -12,11 +12,11 @@ and uses the same leads as the admin site.
 
 Leads can't be removed through Claude. The board doesn't refresh by itself, so reload it to see changes.
 
-## Before pod-api goes online
+## What production serves
 
-`/creators`, `/advertisers`, `/contents`, `/organizations` and `/campaigns`, and `/api/v1/campaigns` and
-`/api/v1/uploads`, have no login. Anyone who can reach `pod-api` can use them to read and change data. Remove or protect
-them before giving `pod-api` a public address.
+Only the admin API, `/mcp` with its sign-in pages, and the `/up` health check. The routes behind the advertiser and
+creator frontends have no login yet, so `config/routes.rb` leaves them out of production. Those two frontends need a
+login before they can use a deployed `pod-api`.
 
 ## Turn it on
 

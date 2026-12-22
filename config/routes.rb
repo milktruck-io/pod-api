@@ -1,13 +1,7 @@
 Rails.application.routes.draw do
-  # JSON API consumed by the pod-advertiser and pod-creator React frontends.
+  # The admin API, used by pod-main. Everything but signing in needs an admin session.
   namespace :api do
     namespace :v1 do
-      resources :campaigns, only: %i[index show create update destroy]
-      # Multipart image upload for the campaign wizard's Assets step.
-      resources :uploads, only: %i[create]
-      resources :organizations, only: %i[index]
-      resource :metadata, only: %i[show]
-
       namespace :admin do
         resource :session, only: %i[show create destroy]
         resources :leads, only: %i[index show create update destroy] do
@@ -34,12 +28,28 @@ Rails.application.routes.draw do
     end
   end
 
-  # Scaffolded HTML resources. Kept for local inspection; the frontends use /api/v1.
-  resources :advertisers
-  resources :creators
-  resources :contents
-  resources :organizations
-  resources :campaigns
+  # These have no login, so they exist only in development and test. Add a login
+  # before moving any of them out of this block.
+  if Rails.env.local?
+    # JSON API consumed by the pod-advertiser and pod-creator React frontends.
+    namespace :api do
+      namespace :v1 do
+        resources :campaigns, only: %i[index show create update destroy]
+        # Multipart image upload for the campaign wizard's Assets step.
+        resources :uploads, only: %i[create]
+        resources :organizations, only: %i[index]
+        resource :metadata, only: %i[show]
+      end
+    end
+
+    # Scaffolded HTML resources. Kept for local inspection; the frontends use /api/v1.
+    resources :advertisers
+    resources :creators
+    resources :contents
+    resources :organizations
+    resources :campaigns
+  end
+
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
