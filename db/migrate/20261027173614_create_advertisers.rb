@@ -4,7 +4,7 @@ class CreateAdvertisers < ActiveRecord::Migration[8.1]
       t.string :name
       t.string :email, null: false
       t.string :password_digest, null: false
-      
+
       t.references :organization, foreign_key: true
 
       t.timestamps
