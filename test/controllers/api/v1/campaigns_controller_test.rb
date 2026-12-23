@@ -121,6 +121,40 @@ module Api
         assert_not_nil json["published_at"]
       end
 
+      test "pausing an active campaign hides it from the marketplace" do
+        patch api_v1_campaign_url(@active), as: :json, params: { campaign: { status: "paused" } }
+        assert_response :success
+        assert_equal "paused", json["status"]
+
+        get api_v1_campaigns_url(scope: "marketplace")
+        refute_includes json.map { |c| c["id"] }, @active.id
+      end
+
+      test "pausing keeps the original listing date, so republishing doesn't look new" do
+        listed_at = @active.published_at
+        assert_not_nil listed_at
+
+        patch api_v1_campaign_url(@active), as: :json, params: { campaign: { status: "paused" } }
+        assert_equal listed_at.to_i, Time.parse(json["published_at"]).to_i, "published_at should survive a pause"
+
+        patch api_v1_campaign_url(@active), as: :json, params: { campaign: { status: "active" } }
+        assert_equal "active", json["status"]
+        assert_equal listed_at.to_i, Time.parse(json["published_at"]).to_i, "republishing should not restamp it"
+      end
+
+      test "a paused campaign still belongs to its organization's manage list" do
+        patch api_v1_campaign_url(@active), as: :json, params: { campaign: { status: "paused" } }
+
+        get api_v1_campaigns_url(organization_id: 1)
+        assert_includes json.map { |c| c["id"] }, @active.id, "pausing must not remove it from the advertiser view"
+      end
+
+      test "a status outside the known set is refused" do
+        patch api_v1_campaign_url(@active), as: :json, params: { campaign: { status: "archived" } }
+        assert_response :unprocessable_content
+        assert_equal "active", @active.reload.status
+      end
+
       test "destroy removes the campaign" do
         assert_difference("Campaign.count", -1) do
           delete api_v1_campaign_url(@draft)
