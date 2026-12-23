@@ -3,7 +3,7 @@ require "test_helper"
 # Production may serve only routes that have a login or are safe without one.
 # A new public route has to be added here on purpose.
 class ProductionRoutesTest < ActionDispatch::IntegrationTest
-  ALLOWED = %r{\A/(up|mcp|api/v1/admin/.+|api/v1/creators|oauth/.+|connect/sign_in|\.well-known/oauth-.+)\z}
+  ALLOWED = %r{\A/(up|mcp|api/v1/admin/.+|api/v1/creators|oauth/.+|connect/sign_in|connect/google_sign_in(/new)?|\.well-known/oauth-.+)\z}
 
   # Added by Rails and Turbo. There are no Action Cable channels, and Turbo's pages are blank.
   FRAMEWORK = %r{\A/(cable|(recede|resume|refresh)_historical_location)\z}

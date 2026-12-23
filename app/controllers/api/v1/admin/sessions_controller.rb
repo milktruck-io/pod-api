@@ -22,8 +22,7 @@ module Api
           # Same answer for an unknown email, so it can't be used to find admins.
           return render_unauthorized("That email and password don't match.") unless admin
 
-          session = AdminSession.start!(admin)
-          render json: session_json(session).merge(token: session.token), status: :created
+          render_new_session(admin)
         end
 
         def destroy
@@ -35,18 +34,6 @@ module Api
 
         def attempted_email
           params.expect(session: %i[email])[:email].to_s.strip.downcase
-        end
-
-        def render_rate_limited
-          render json: { error: "rate_limited", messages: [ "Too many sign-in attempts. Try again in a few minutes." ] },
-                 status: :too_many_requests
-        end
-
-        def session_json(session)
-          {
-            expires_at: session.expires_at,
-            admin: { id: session.admin.id, name: session.admin.name, email: session.admin.email }
-          }
         end
       end
     end
