@@ -20,7 +20,7 @@ login before they can use a deployed `pod-api`.
 
 ## Turn it on
 
-1. Host `pod-api` at a public `https` address and run `bin/rails db:migrate`.
+1. Host `pod-api` at a public `https` address and run `bin/rails db:migrate`. For Fly.io, follow `docs/deploy.md`.
 2. Set `POD_API_PUBLIC_URL` to that address, such as `https://api.example.com`, and restart.
    Until it is set, production has no `/mcp` and no sign-in pages.
 

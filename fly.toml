@@ -1,0 +1,33 @@
+# Fly.io settings for pod-api. How to deploy: docs/deploy.md.
+app = 'pod-leads-api'
+primary_region = 'iad'
+
+[env]
+  # This app's public address. /mcp stays off without it.
+  POD_API_PUBLIC_URL = 'https://pod-leads-api.fly.dev'
+  # Thruster's port. The app doesn't run as root, so it can't use 80.
+  HTTP_PORT = '8080'
+
+[deploy]
+  release_command = './bin/rails db:prepare'
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = 'stop'
+  auto_start_machines = true
+  # Rails takes several seconds to start, so keep one running for Claude.
+  min_machines_running = 1
+  processes = ['app']
+
+  [[http_service.checks]]
+    method = 'GET'
+    path = '/up'
+    interval = '30s'
+    timeout = '5s'
+    grace_period = '30s'
+
+[[vm]]
+  memory = '512mb'
+  cpu_kind = 'shared'
+  cpus = 1
