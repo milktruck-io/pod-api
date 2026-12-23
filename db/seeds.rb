@@ -8,6 +8,10 @@
 #
 # Images are left empty on purpose — they get added by hand before the demo.
 
+# Development only: the demo advertiser's password is in this file, and `db:prepare`
+# seeds a new database.
+return unless Rails.env.local?
+
 def campaign!(org:, name:, description:, value:, status:, genres:, mediums:, platforms:, audience_size:, requirements:, published_ago: nil)
   campaign = Campaign.find_or_initialize_by(name: name, organizations_id: org.id)
   campaign.assign_attributes(
