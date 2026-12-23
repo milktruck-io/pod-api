@@ -1,0 +1,28 @@
+# Invented leads, one per stage. Fixtures skip callbacks, so dates are explicit.
+outreach:
+  name: Slow Burn History
+  lead_type: creator
+  niche: History
+  stage: outreach
+  contact: Nadia Okafor
+  email: nadia@example.com
+  next_step: Send intro email
+  owner_name: Dana
+  stage_changed_at: <%= 4.days.ago.to_fs(:db) %>
+
+signed_up:
+  name: Marrow Kitchen
+  lead_type: advertiser
+  stage: signed_up
+  contact: Alex Dunn
+  signed_up_at: <%= 3.days.ago.to_fs(:db) %>
+  stage_changed_at: <%= 3.days.ago.to_fs(:db) %>
+
+closed:
+  name: Deep Field
+  lead_type: creator
+  stage: closed
+  contact: Jonas Beck
+  signed_up_at: <%= 9.days.ago.to_fs(:db) %>
+  closed_at: <%= 2.days.ago.to_fs(:db) %>
+  stage_changed_at: <%= 2.days.ago.to_fs(:db) %>

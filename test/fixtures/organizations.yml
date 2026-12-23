@@ -1,0 +1,8 @@
+# Named one/two so the scaffolded controller tests keep resolving.
+one:
+  id: 1
+  name: Northbound Audio
+
+two:
+  id: 2
+  name: Cedar & Ash

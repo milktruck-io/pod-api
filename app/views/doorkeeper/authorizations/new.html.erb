@@ -1,0 +1,26 @@
+<%
+  request_fields = {
+    client_id: @pre_auth.client.uid, redirect_uri: @pre_auth.redirect_uri, state: @pre_auth.state,
+    response_type: @pre_auth.response_type, response_mode: @pre_auth.response_mode, scope: @pre_auth.scope,
+    code_challenge: @pre_auth.code_challenge, code_challenge_method: @pre_auth.code_challenge_method
+  }
+%>
+<h1>Connect <%= @pre_auth.client.name %> to POD leads?</h1>
+<p><%= @pre_auth.client.name %> will be able to:</p>
+<ul>
+  <li>See every lead, including emails and notes</li>
+  <li>Add, edit and move leads</li>
+</ul>
+<p>You'll go back to <strong><%= URI(@pre_auth.redirect_uri).host %></strong>. Only continue if you started this from Claude yourself.</p>
+<%= form_with url: oauth_authorization_path do %>
+  <% request_fields.each do |name, value| %><%= hidden_field_tag name, value, id: nil %><% end %>
+  <button class="main">Connect</button>
+<% end %>
+<%= form_with url: oauth_authorization_path, method: :delete do %>
+  <% request_fields.each do |name, value| %><%= hidden_field_tag name, value, id: nil %><% end %>
+  <button>Cancel</button>
+<% end %>
+<p>Signed in as <%= signed_in_admin.email %>.</p>
+<%= form_with url: connect_sign_in_path, method: :delete do %>
+  <button class="link">Use a different account</button>
+<% end %>

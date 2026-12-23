@@ -1,0 +1,17 @@
+{
+	"folders": [
+		{
+			"path": "."
+		},
+		{
+			"path": "../pod-main"
+		},
+		{
+			"path": "../pod-creator"
+		},
+		{
+			"path": "../pod-advertiser"
+		}
+	],
+	"settings": {}
+}

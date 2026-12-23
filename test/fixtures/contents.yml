@@ -1,0 +1,11 @@
+# `campaigns_id` is the real column name, per the original scaffold.
+one:
+  title: Episode 142 — host read
+  date: <%= 5.days.ago.to_fs(:db) %>
+  url: https://example.com/142
+  campaigns_id: 1
+
+two:
+  title: Episode 143 — host read
+  date: <%= 2.days.ago.to_fs(:db) %>
+  campaigns_id: 1

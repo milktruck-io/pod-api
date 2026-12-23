@@ -1,0 +1,9 @@
+one:
+  name: Demo Creator
+  email: host@longwayround.fm
+  password_digest: <%= BCrypt::Password.create("podcollective") %>
+
+two:
+  name: Second Creator
+  email: host@fieldnotes.fm
+  password_digest: <%= BCrypt::Password.create("podcollective") %>

@@ -1,0 +1,17 @@
+<%= form_with(model: advertiser) do |form| %>
+  <% if advertiser.errors.any? %>
+    <div style="color: red">
+      <h2><%= pluralize(advertiser.errors.count, "error") %> prohibited this advertiser from being saved:</h2>
+
+      <ul>
+        <% advertiser.errors.each do |error| %>
+          <li><%= error.full_message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div>
+    <%= form.submit %>
+  </div>
+<% end %>

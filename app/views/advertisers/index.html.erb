@@ -1,0 +1,16 @@
+<p style="color: green"><%= notice %></p>
+
+<% content_for :title, "Advertisers" %>
+
+<h1>Advertisers</h1>
+
+<div id="advertisers">
+  <% @advertisers.each do |advertiser| %>
+    <%= render advertiser %>
+    <p>
+      <%= link_to "Show this advertiser", advertiser %>
+    </p>
+  <% end %>
+</div>
+
+<%= link_to "New advertiser", new_advertiser_path %>

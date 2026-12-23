@@ -1,0 +1,13 @@
+# Explicit organization_id, because the organizations fixtures use explicit ids
+# (a label reference would resolve to a hashed id and break the foreign key).
+one:
+  name: Demo Advertiser
+  email: demo@northboundaudio.com
+  password_digest: <%= BCrypt::Password.create("podcollective") %>
+  organization_id: 1
+
+two:
+  name: Second Advertiser
+  email: second@cedarandash.com
+  password_digest: <%= BCrypt::Password.create("podcollective") %>
+  organization_id: 2
