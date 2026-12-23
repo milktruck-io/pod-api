@@ -292,8 +292,10 @@ on an inverse surface use `--text-inverse`; for content on a normal surface use
 - Campaign vocabulary (genres, mediums, platforms, audience sizes) lives in
   constants on `Campaign` and is served by `/api/v1/metadata`, so the two frontends
   can never drift apart on wording. Add new options there, not in the frontends.
-- There is **no auth in this build phase.** The advertiser platform asks
-  `/api/v1/metadata` which organization it stands in for.
+- The advertiser and creator platforms have **no auth in this build phase.** The
+  advertiser platform asks `/api/v1/metadata` which organization it stands in for.
+  Their routes exist only in development and test (`config/routes.rb`); give them a
+  login before serving them in production.
 
 ## Commands
 
