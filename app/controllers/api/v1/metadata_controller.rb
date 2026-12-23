@@ -11,6 +11,9 @@ module Api
           mediums: Campaign::MEDIUMS,
           platforms: Campaign::PLATFORMS,
           audience_sizes: Campaign::AUDIENCE_SIZES,
+          # The creator application's own vocabulary (marketing site).
+          creator_platforms: Creator::PLATFORMS,
+          creator_niches: Creator::NICHES,
           # No auth in this build phase, so the advertiser frontend asks the API
           # which organization it is standing in for.
           demo_organization: Organization.order(:id).first&.then { |o| { id: o.id, name: o.name } }

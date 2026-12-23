@@ -35,6 +35,8 @@ Rails.application.routes.draw do
     namespace :api do
       namespace :v1 do
         resources :campaigns, only: %i[index show create update destroy]
+        # The marketing site's creator application. Completing it creates a creator.
+        resources :creators, only: %i[create]
         # Multipart image upload for the campaign wizard's Assets step.
         resources :uploads, only: %i[create]
         resources :organizations, only: %i[index]
