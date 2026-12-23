@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title>Connect Claude to POD leads</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="robots" content="noindex">
+    <style>
+      * { box-sizing: border-box; }
+      body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; background: #0B0A09; color: #F2EEE6; font: 16px/1.5 Inter, system-ui, sans-serif; }
+      main { width: 100%; max-width: 420px; }
+      h1 { margin: 0 0 12px; font-size: 26px; line-height: 1.2; }
+      p { margin: 0 0 16px; }
+      ul { margin: 0 0 16px; padding-left: 20px; }
+      label { display: block; margin: 0 0 16px; font-weight: 600; }
+      input[type=email], input[type=password] { display: block; width: 100%; margin-top: 6px; padding: 12px; border: 1px solid #6B665E; background: #0F1C1F; color: inherit; font: inherit; }
+      button { width: 100%; margin: 0 0 12px; padding: 12px 20px; border: 1px solid #F2EEE6; border-radius: 999px; background: transparent; color: #F2EEE6; font: inherit; font-weight: 600; cursor: pointer; }
+      button.main { background: #F2EEE6; color: #0B0A09; }
+      button.link { width: auto; padding: 0; border: 0; border-radius: 0; font-weight: 400; text-decoration: underline; }
+      :focus-visible { outline: 2px solid #FF5A1F; outline-offset: 2px; }
+      .message { padding: 12px; border: 1px solid #FF7A48; }
+    </style>
+  </head>
+  <body>
+    <main><%= yield %></main>
+  </body>
+</html>
