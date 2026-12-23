@@ -1,10 +1,10 @@
 # Fly.io settings for pod-api. How to deploy: docs/deploy.md.
-app = 'pod-leads-api'
+app = 'pod-api-gwc3-g'
 primary_region = 'iad'
 
 [env]
   # This app's public address. /mcp stays off without it.
-  POD_API_PUBLIC_URL = 'https://pod-leads-api.fly.dev'
+  POD_API_PUBLIC_URL = 'https://pod-api-gwc3-g.fly.dev'
   # Thruster's port. The app doesn't run as root, so it can't use 80.
   HTTP_PORT = '8080'
 
