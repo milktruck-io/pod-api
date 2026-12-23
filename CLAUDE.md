@@ -8,7 +8,7 @@ the frontends are sibling checkouts under `~/code`:
 | `pod-api` | Rails JSON API (`/api/v1`) | 3000 |
 | `pod-advertiser` | Advertiser platform (React Router v8 + TS) | 5173 |
 | `pod-creator` | Creator platform (React Router v8 + TS) | 5174 |
-| `pod-main` | Marketing site shell (design system only so far) | 5175 |
+| `pod-main` | Marketing site + creator application | 5175 |
 
 `architectureDesign.md` holds the current build-phase spec. Read it before adding
 frontend surfaces.
@@ -281,6 +281,33 @@ When adding a surface, check it in both themes. The trap is the base ramps
 `var(--surface-inverse)` is readable in light and invisible in dark. For content
 on an inverse surface use `--text-inverse`; for content on a normal surface use
 `--text-primary`.
+
+## The creator application
+
+The marketing site's "Apply as a creator" form is the one write `pod-main`
+makes. A completed application **is** a creator row — there is no separate
+applications table, and no password, since creator login doesn't exist yet:
+
+- `POST /api/v1/creators` takes `name`, `email`, `channel_name`, `platform`,
+  `audience_size`, `genre` and `pitch`. Only name and a well-formed, unused
+  email are required; the rest of the form is optional.
+- `Creator` therefore uses **`has_secure_password validations: false`** — the
+  default presence check on `password_digest` would reject every application.
+  `authenticate` still works once a password is set.
+- `audience_size` is free text here ("25,000"), unlike `Campaign::AUDIENCE_SIZES`,
+  because the form asks creators for a number rather than a bucket.
+- `Creator::PLATFORMS` and `Creator::NICHES` are the form's option lists and are
+  served from `/api/v1/metadata` alongside the campaign vocabulary. Nothing
+  validates inclusion: an application is a public form, so an unanticipated
+  answer is stored rather than turned away. `pod-main` keeps its own copy of the
+  lists in `app/lib/application.ts` so the page renders with the API down —
+  add an option in both places.
+
+Unlike the other two frontends, **pod-main calls the API from its own server**
+(a React Router `action`, via `app/lib/api.server.ts`), not from the browser.
+CORS only allows the Vite dev origins, so a deployed pod-main could not reach
+the API from a browser at all. Set `POD_API_URL` in pod-main's environment;
+it defaults to `http://localhost:3000`.
 
 ## Conventions
 

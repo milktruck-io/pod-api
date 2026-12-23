@@ -103,11 +103,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_000000) do
   create_table "creators", force: :cascade do |t|
     t.string "name", null: false
     t.string "email", null: false
-    t.string "password_digest", null: false
+    t.string "password_digest"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "genre"
     t.string "audience_size"
+    t.string "platform"
+    t.string "channel_name"
+    t.text "pitch"
   end
 
   create_table "leads", force: :cascade do |t|

@@ -14,6 +14,10 @@ module Api
         assert_equal Campaign::PLATFORMS, body["platforms"]
         assert_equal Campaign::AUDIENCE_SIZES, body["audience_sizes"]
 
+        # The marketing site's creator application reads its option lists here.
+        assert_equal Creator::PLATFORMS, body["creator_platforms"]
+        assert_equal Creator::NICHES, body["creator_niches"]
+
         # No auth yet, so the advertiser frontend reads its organization from here.
         assert_equal "Northbound Audio", body.dig("demo_organization", "name")
       end
