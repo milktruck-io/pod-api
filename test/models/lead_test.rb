@@ -25,10 +25,12 @@ class LeadTest < ActiveSupport::TestCase
   end
 
   test "trims text and stores blank optional fields as null" do
-    lead = Lead.create!(name: "  Unpaved ", lead_type: "creator", contact: " Carmen ", email: "  ")
+    lead = Lead.create!(name: "  Unpaved ", lead_type: "creator", niche: " Travel ", contact: " Carmen ", email: "  ")
 
     assert_equal "Unpaved", lead.name
+    assert_equal "Travel", lead.niche
     assert_equal "Carmen", lead.contact
+    assert_nil Lead.create!(name: "Unpaved", lead_type: "creator", niche: " ").niche
     assert_nil lead.email
   end
 

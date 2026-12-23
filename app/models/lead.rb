@@ -7,13 +7,15 @@ class Lead < ApplicationRecord
   LEAD_TYPES = %w[creator advertiser].freeze
 
   normalizes :name, with: ->(value) { value.strip }
-  normalizes :contact, :email, :next_step, :notes, :owner_name, with: ->(value) { value.strip.presence }
+  normalizes :niche, :contact, :email, :next_step, :notes, :owner_name, with: ->(value) { value.strip.presence }
 
   validates :name, presence: true
   validates :lead_type, inclusion: { in: LEAD_TYPES }
   validates :stage, inclusion: { in: STAGES }
 
-  before_save :stamp_stage, if: -> { new_record? || stage_changed? }
+  validates :stage_changed_at, presence: true, on: :revert
+
+  before_save :stamp_stage, if: -> { (new_record? || stage_changed?) && !@reverting }
 
   # Leads on the board, most recently moved first within each stage.
   scope :kept, -> { where(removed_at: nil) }
@@ -30,6 +32,16 @@ class Lead < ApplicationRecord
 
   def restore!
     update!(removed_at: nil)
+  end
+
+  # Undo a change by putting old values back, stage dates included. An ordinary
+  # update can't do this, because moving a lead stamps new dates.
+  def revert!(old_values)
+    @reverting = true
+    assign_attributes(old_values)
+    save!(context: :revert)
+  ensure
+    @reverting = false
   end
 
   private

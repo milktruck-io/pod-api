@@ -7,6 +7,16 @@ Rails.application.routes.draw do
       resources :uploads, only: %i[create]
       resources :organizations, only: %i[index]
       resource :metadata, only: %i[show]
+
+      namespace :admin do
+        resource :session, only: %i[show create destroy]
+        resources :leads, only: %i[index show create update destroy] do
+          member do
+            post :restore
+            post :revert
+          end
+        end
+      end
     end
   end
 
