@@ -12,6 +12,12 @@ class FlyClientIpTest < ActiveSupport::TestCase
     assert_equal "203.0.113.7", remote_ip(FlyClientIp.new(remote_ip_middleware), "HTTP_FLY_CLIENT_IP" => "203.0.113.7")
   end
 
+  test "a visitor can't choose an address with the Forwarded header" do
+    headers = { "HTTP_FLY_CLIENT_IP" => "203.0.113.7", "HTTP_FORWARDED" => "for=198.51.100.1" }
+
+    assert_equal "203.0.113.7", remote_ip(FlyClientIp.new(remote_ip_middleware), headers)
+  end
+
   test "leaves requests that skip Fly's proxy alone" do
     assert_equal APP_ADDRESS, remote_ip(FlyClientIp.new(remote_ip_middleware))
   end

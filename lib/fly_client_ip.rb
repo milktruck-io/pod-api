@@ -9,6 +9,9 @@ class FlyClientIp
 
   def call(env)
     client_ip = env["HTTP_FLY_CLIENT_IP"].presence
-    @app.call(client_ip ? env.merge("HTTP_X_FORWARDED_FOR" => client_ip) : env)
+    return @app.call(env) unless client_ip
+
+    # Rack prefers Forwarded, which visitors can send themselves.
+    @app.call(env.except("HTTP_FORWARDED").merge("HTTP_X_FORWARDED_FOR" => client_ip))
   end
 end

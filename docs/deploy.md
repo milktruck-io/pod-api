@@ -26,7 +26,8 @@ checkout: Bundler on Windows rewrites `Gemfile.lock` for Windows only, and the i
    fly mpg attach <cluster id> --app pod-leads-api
    ```
 
-3. Set the key that signs cookies. Changing it later signs people out of the page that connects Claude.
+3. Set the key that signs cookies. Use PowerShell or bash: Command Prompt would set the text of the command as the key.
+   Changing it later signs people out of the page that connects Claude.
 
    ```
    fly secrets set --app pod-leads-api "SECRET_KEY_BASE=$(ruby -rsecurerandom -e 'puts SecureRandom.hex(64)')"
