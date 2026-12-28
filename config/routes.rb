@@ -5,6 +5,7 @@ Rails.application.routes.draw do
       namespace :admin do
         resource :session, only: %i[show create destroy]
         resource :google_sign_in, only: %i[new create]
+        resource :profile, only: %i[update]
         resources :leads, only: %i[index show create update destroy] do
           member do
             post :restore
