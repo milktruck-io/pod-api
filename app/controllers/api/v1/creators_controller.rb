@@ -1,6 +1,10 @@
 module Api
   module V1
     class CreatorsController < Api::BaseController
+      # Anyone can apply, so cap how fast records can pile up. pod-main sends every
+      # application from its server, so its visitors share this one limit.
+      rate_limit to: 60, within: 10.minutes, only: :create, with: -> { render_rate_limited }
+
       # POST /api/v1/creators
       #
       # The marketing site's "Apply as a creator" form. One completed
@@ -13,6 +17,11 @@ module Api
       end
 
       private
+
+      def render_rate_limited
+        render json: { error: "rate_limited", messages: [ "We're getting a lot of applications right now. Try again in a few minutes." ] },
+               status: :too_many_requests
+      end
 
       def creator_params
         params.require(:creator).permit(

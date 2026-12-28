@@ -28,6 +28,14 @@ Rails.application.routes.draw do
     end
   end
 
+  # The marketing site's creator application, sent by pod-main's server. Completing
+  # it creates a creator. Public on purpose: it can only add, never read.
+  namespace :api do
+    namespace :v1 do
+      resources :creators, only: %i[create]
+    end
+  end
+
   # These have no login, so they exist only in development and test. Add a login
   # before moving any of them out of this block.
   if Rails.env.local?
@@ -35,8 +43,6 @@ Rails.application.routes.draw do
     namespace :api do
       namespace :v1 do
         resources :campaigns, only: %i[index show create update destroy]
-        # The marketing site's creator application. Completing it creates a creator.
-        resources :creators, only: %i[create]
         # Multipart image upload for the campaign wizard's Assets step.
         resources :uploads, only: %i[create]
         resources :organizations, only: %i[index]
