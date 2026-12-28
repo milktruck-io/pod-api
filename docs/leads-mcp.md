@@ -14,7 +14,8 @@ Leads can't be removed through Claude. The board doesn't refresh by itself, so r
 
 ## What production serves
 
-Only the admin API, `/mcp` with its sign-in pages, and the `/up` health check. The routes behind the advertiser and
+Only the admin API, `/mcp` with its sign-in pages, the marketing site's creator application (`POST /api/v1/creators`),
+and the `/up` health check. The routes behind the advertiser and
 creator frontends have no login yet, so `config/routes.rb` leaves them out of production. Those two frontends need a
 login before they can use a deployed `pod-api`.
 

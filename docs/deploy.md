@@ -1,7 +1,7 @@
 # Deploy pod-api to Fly.io
 
-Settings are in `fly.toml`. Production serves the admin API and the leads MCP server (`docs/leads-mcp.md`), and nothing
-without a login.
+Settings are in `fly.toml`. Production serves the admin API and the leads MCP server (`docs/leads-mcp.md`). The
+only thing it does without a login is take creator applications from the marketing site.
 
 ## First deploy
 
