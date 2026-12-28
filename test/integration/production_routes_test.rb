@@ -3,7 +3,7 @@ require "test_helper"
 # Production may serve only routes that have a login or are safe without one.
 # A new public route has to be added here on purpose.
 class ProductionRoutesTest < ActionDispatch::IntegrationTest
-  ALLOWED = %r{\A/(up|mcp|api/v1/admin/.+|oauth/.+|connect/sign_in|\.well-known/oauth-.+)\z}
+  ALLOWED = %r{\A/(up|mcp|api/v1/admin/.+|api/v1/creators|oauth/.+|connect/sign_in|\.well-known/oauth-.+)\z}
 
   # Added by Rails and Turbo. There are no Action Cable channels, and Turbo's pages are blank.
   FRAMEWORK = %r{\A/(cable|(recede|resume|refresh)_historical_location)\z}
@@ -38,6 +38,23 @@ class ProductionRoutesTest < ActionDispatch::IntegrationTest
 
     assert_no_difference("ActiveStorage::Blob.count") { post "/api/v1/uploads" }
     assert_response :not_found
+  end
+
+  test "the waitlist takes applications, and nothing else can be done with creators" do
+    assert_difference("Creator.count", 1) do
+      post "/api/v1/creators", params: { creator: { name: "Jordan", email: "jordan@fieldnotes.fm" } }, as: :json
+    end
+    assert_response :created
+
+    id = Creator.last.id
+    get "/api/v1/creators"
+    assert_response :not_found
+    %i[get patch delete].each do |verb|
+      %W[/api/v1/creators/#{id} /creators/#{id}].each do |path|
+        send(verb, path)
+        assert_response :not_found, "#{verb} #{path}"
+      end
+    end
   end
 
   private
