@@ -30,5 +30,21 @@ module Connect
         session[:return_to] = request.fullpath if request.get? || request.head?
         redirect_to connect_sign_in_path
       end
+
+      def finish_sign_in(admin)
+        return_to = session[:return_to]
+        reset_session
+        session[:admin_token] = AdminSession.start!(admin).token
+        if return_to
+          redirect_to return_to
+        else
+          sign_in_page("You're signed in. Go back to Claude and connect again.", :ok)
+        end
+      end
+
+      def sign_in_page(message, status)
+        @message = message
+        render "connect/sign_ins/show", status: status
+      end
   end
 end

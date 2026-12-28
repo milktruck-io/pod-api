@@ -29,7 +29,7 @@ login before they can use a deployed `pod-api`.
 
 1. In Claude, add a custom connector with the address `https://api.example.com/mcp`. On a Team or Enterprise plan, an
    owner adds it once and each admin then connects.
-2. Sign in with your POD admin login and choose Connect.
+2. Sign in with Google or your POD admin password and choose Connect.
 3. Attach a spreadsheet and ask, for example, "Add these leads", "Move Garage Theory to signed up" or
    "Change the email for Garage Theory".
 
@@ -37,7 +37,8 @@ Claude Code can't connect: only the Claude apps' return address is allowed.
 
 ## Cut off someone's access
 
-Reset their password with `bin/rails admins:save EMAIL=...`. That signs them out of the admin site and Claude at once.
+Remove them with `bin/rails admins:remove EMAIL=...`. That signs them out of the admin site and Claude at once. Resetting
+their password isn't enough, because they could still sign in with Google.
 
 ## How sign-in works
 

@@ -1,8 +1,14 @@
 <h1>Sign in to POD</h1>
 <p>Use your admin login to connect Claude to the lead board.</p>
 <% if @message %><p class="message" role="alert"><%= @message %></p><% end %>
+<% if GoogleSignIn.enabled? %>
+  <%= form_with url: new_connect_google_sign_in_path, method: :get do %>
+    <button class="main">Continue with Google</button>
+  <% end %>
+  <p>Or use your password:</p>
+<% end %>
 <%= form_with url: connect_sign_in_path do %>
-  <label>Email <input type="email" name="email" value="<%= params[:email] if params[:email].is_a?(String) %>" autocomplete="username" required autofocus></label>
+  <label>Email <input type="email" name="email" value="<%= params[:email] if params[:email].is_a?(String) %>" autocomplete="username" required></label>
   <label>Password <input type="password" name="password" autocomplete="current-password" required></label>
-  <button class="main">Sign in</button>
+  <%= tag.button "Sign in", class: ("main" unless GoogleSignIn.enabled?) %>
 <% end %>
