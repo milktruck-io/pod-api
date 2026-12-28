@@ -1,7 +1,10 @@
 require "test_helper"
+require "google_helper"
 
 # Connecting Claude to the leads MCP server, from discovery to a working token.
 class ConnectClaudeTest < ActionDispatch::IntegrationTest
+  include GoogleHelper
+
   VERIFIER = "a" * 50
   PASSWORD = "correct horse battery"
 
@@ -189,5 +192,48 @@ class ConnectClaudeTest < ActionDispatch::IntegrationTest
     assert_response :too_many_requests
   ensure
     store.singleton_class.remove_method(:increment)
+  end
+
+  # Goes to Google and comes back.
+  def sign_in_with_google(**changes)
+    get "/connect/google_sign_in/new"
+    state = Rack::Utils.parse_query(URI(response.location).query)["state"]
+    get "/connect/google_sign_in", params: { code: "c", state: state }.merge(changes)
+  end
+
+  test "an admin can sign in with Google and carry on connecting" do
+    register
+    with_google do
+      get "/oauth/authorize", params: request_params
+      follow_redirect!
+      assert_select "button", "Continue with Google"
+      sign_in_with_google
+      assert response.location.include?("/oauth/authorize?")
+      follow_redirect!
+      assert_select "p", /dana@example.com/
+      assert_equal "http://localhost:3000/connect/google_sign_in", @sent_to_google.sole[:redirect_uri]
+    end
+  end
+
+  test "Google sign-in refuses strangers and sign-ins this browser didn't start" do
+    assert_no_difference("AdminSession.count") do
+      with_google(email: "stranger@example.com") { sign_in_with_google }
+      assert_response :unauthorized
+
+      with_google do
+        sign_in_with_google state: "forged"
+        assert_response :bad_request
+        get "/connect/google_sign_in", params: { code: "c", state: "" }
+        assert_response :bad_request
+        assert_empty @sent_to_google
+      end
+    end
+  end
+
+  test "there is no Google button until Google's keys are set" do
+    get "/connect/sign_in"
+    assert_select "button", text: "Continue with Google", count: 0
+    get "/connect/google_sign_in/new"
+    assert_redirected_to "/connect/sign_in"
   end
 end

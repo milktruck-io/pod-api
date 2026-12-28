@@ -12,16 +12,9 @@ module Connect
 
     def create
       admin = ::Admin.authenticate_by(email: params[:email].to_s, password: params[:password].to_s)
-      return try_again("That email and password don't match.", :unauthorized) unless admin
+      return sign_in_page("That email and password don't match.", :unauthorized) unless admin
 
-      return_to = session[:return_to]
-      reset_session
-      session[:admin_token] = AdminSession.start!(admin).token
-      if return_to
-        redirect_to return_to
-      else
-        try_again("You're signed in. Go back to Claude and connect again.", :ok)
-      end
+      finish_sign_in(admin)
     end
 
     # "Use a different account" on the approval page.
@@ -33,12 +26,7 @@ module Connect
 
     private
       def too_many_attempts
-        try_again("Too many sign-in attempts. Try again in a few minutes.", :too_many_requests)
-      end
-
-      def try_again(message, status)
-        @message = message
-        render :show, status: status
+        sign_in_page("Too many sign-in attempts. Try again in a few minutes.", :too_many_requests)
       end
   end
 end

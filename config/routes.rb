@@ -4,6 +4,7 @@ Rails.application.routes.draw do
     namespace :v1 do
       namespace :admin do
         resource :session, only: %i[show create destroy]
+        resource :google_sign_in, only: %i[new create]
         resources :leads, only: %i[index show create update destroy] do
           member do
             post :restore
@@ -25,6 +26,7 @@ Rails.application.routes.draw do
 
     namespace :connect do
       resource :sign_in, only: %i[show create destroy]
+      resource :google_sign_in, only: %i[new show]
     end
   end
 
