@@ -1,9 +1,16 @@
 module Api
   module V1
     class CreatorsController < Api::BaseController
-      # Anyone can apply, so cap how fast records can pile up. pod-main sends every
-      # application from its server, so its visitors share this one limit.
-      rate_limit to: 60, within: 10.minutes, only: :create, with: -> { render_rate_limited }
+      # Anyone can apply, so cap how fast records can pile up.
+      #
+      # pod-main sends every application from its own server, so `remote_ip` is
+      # the same value for every applicant: this is one bucket for the whole
+      # site, not one per visitor. It has to clear the site's real peak, and
+      # every attempt spends from it — a handful of visitors mistyping their
+      # email used to be enough to turn the form off for everyone else. Keep the
+      # ceiling well above plausible launch traffic; it is here to stop a
+      # runaway script, not to pace a busy afternoon.
+      rate_limit to: 600, within: 10.minutes, only: :create, with: -> { render_rate_limited }
 
       # POST /api/v1/creators
       #

@@ -88,21 +88,41 @@ module Api
         assert_equal "jordan@fieldnotes.fm", json["email"]
       end
 
-      test "a flood of applications is turned away" do
-        # The test cache stores nothing, so count here instead.
-        counts = Hash.new(0)
+      # Counts the limiter's increments, since the test cache stores nothing.
+      def with_counted_rate_limit
         store = CreatorsController.cache_store
+        counts = Hash.new(0)
         store.define_singleton_method(:increment) { |key, *, **| counts[key] += 1 }
-
-        60.times { post api_v1_creators_url, params: { creator: { name: "" } }, as: :json }
-        assert_response :unprocessable_content
-        assert_no_difference("Creator.count") do
-          post api_v1_creators_url, params: { creator: application_params }, as: :json
-        end
-        assert_response :too_many_requests
-        assert_equal 1, json["messages"].size
+        yield
       ensure
         store.singleton_class.remove_method(:increment)
+      end
+
+      test "a flood of applications is turned away" do
+        with_counted_rate_limit do
+          600.times { post api_v1_creators_url, params: { creator: { name: "" } }, as: :json }
+          assert_response :unprocessable_content
+
+          assert_no_difference("Creator.count") do
+            post api_v1_creators_url, params: { creator: application_params }, as: :json
+          end
+          assert_response :too_many_requests
+          assert_equal 1, json["messages"].size
+        end
+      end
+
+      # The bucket is shared by the whole site, so the visitors who mistype an
+      # email must not spend the budget everyone else is applying on.
+      test "a run of rejected applications leaves room for a good one" do
+        with_counted_rate_limit do
+          60.times { post api_v1_creators_url, params: { creator: { name: "" } }, as: :json }
+          assert_response :unprocessable_content
+
+          assert_difference("Creator.count", 1) do
+            post api_v1_creators_url, params: { creator: application_params }, as: :json
+          end
+          assert_response :created
+        end
       end
     end
   end
